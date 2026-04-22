@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediData — Collecte & Analyse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #f5f0eb;
+    --card: #fffdf9;
+    --accent: #c0392b;
+    --accent2: #1a5276;
+    --accent3: #117a65;
+    --text: #1c1c1e;
+    --muted: #7a7a7a;
+    --border: #e0d8cf;
+    --tag-bg: #fdecea;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--accent2);
+    color: white;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo span {
+    color: #aed6f1;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  nav button {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  nav button.active, nav button:hover {
+    background: rgba(255,255,255,0.15);
+    color: white;
+  }
+
+  /* LAYOUT */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.8rem;
+    color: var(--accent2);
+    margin-bottom: 0.5rem;
+    line-height: 1.1;
+  }
+
+  .hero h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* STATS BANNER */
+  .stats-banner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .stat-card:nth-child(1) { animation-delay: 0.1s; }
+  .stat-card:nth-child(2) { animation-delay: 0.2s; }
+  .stat-card:nth-child(3) { animation-delay: 0.3s; }
+  .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+  .stat-card .val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent2);
+    line-height: 1;
+  }
+
+  .stat-card .lbl {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .form-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--accent2);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+  .field.half { grid-column: span 2; }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  input, select, textarea {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(26,82,118,0.08);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 1rem;
+  }
+
+  .btn-primary:hover { background: #a93226; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--accent3);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* TABLE */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .table-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .table-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--accent2);
+  }
+
+  .badge {
+    background: var(--tag-bg);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    background: #f0eae3;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fdf6ee; }
+
+  td { padding: 12px 16px; }
+
+  .diag-tag {
+    background: #eaf4fb;
+    color: var(--accent2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .btn-del {
+    background: transparent;
+    border: 1px solid #fccaca;
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: all 0.2s;
+  }
+
+  .btn-del:hover { background: var(--tag-bg); }
+
+  /* ANALYSE PAGE */
+  .analyse-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .analyse-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.5rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .analyse-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+
+  .analyse-card.full { grid-column: 1 / -1; }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .key { color: var(--muted); }
+  .stat-row .val-inline { font-weight: 600; color: var(--accent2); }
+
+  canvas { max-height: 250px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+  }
+
+  .empty-state .emoji { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .stats-banner { grid-template-columns: 1fr 1fr; }
+    .analyse-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏥</div>
+    Medi<span>Data</span>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('accueil', this)">Accueil</button>
+    <button onclick="showPage('saisie', this)">Nouvelle consultation</button>
+    <button onclick="showPage('donnees', this)">Données</button>
+    <button onclick="showPage('analyse', this)">Analyse</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <div class="page active" id="page-accueil">
+    <div class="hero">
+      <h1>Collecte & Analyse des<br><em>Données Médicales</em></h1>
+      <p>Saisie des consultations, suivi des patients et analyse descriptive des données de santé.</p>
+    </div>
+    <div class="stats-banner" id="stats-banner">
+      <div class="stat-card"><div class="val" id="s-total">0</div><div class="lbl">Patients enregistrés</div></div>
+      <div class="stat-card"><div class="val" id="s-age">—</div><div class="lbl">Âge moyen (ans)</div></div>
+      <div class="stat-card"><div class="val" id="s-poids">—</div><div class="lbl">Poids moyen (kg)</div></div>
+      <div class="stat-card"><div class="val" id="s-tension">—</div><div class="lbl">Tension moy. systolique</div></div>
+    </div>
+    <div class="form-card" style="text-align:center; padding: 2.5rem;">
+      <p style="font-size:1rem; color:var(--muted); margin-bottom:1rem;">Commencez par enregistrer une consultation</p>
+      <button class="btn-primary" onclick="showPage('saisie', document.querySelectorAll('nav button')[1])">➕ Nouvelle consultation</button>
+    </div>
+  </div>
+
+  <!-- SAISIE -->
+  <div class="page" id="page-saisie">
+    <div class="form-card">
+      <h2>🩺 Enregistrer une consultation</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>Nom du patient</label>
+          <input type="text" id="f-nom" placeholder="Ex: Dupont Marie">
+        </div>
+        <div class="field">
+          <label>Âge (ans)</label>
+          <input type="number" id="f-age" placeholder="Ex: 35" min="0" max="120">
+        </div>
+        <div class="field">
+          <label>Sexe</label>
+          <select id="f-sexe">
+            <option value="">Sélectionner</option>
+            <option>Masculin</option>
+            <option>Féminin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Poids (kg)</label>
+          <input type="number" id="f-poids" placeholder="Ex: 68" min="1" max="300">
+        </div>
+        <div class="field">
+          <label>Taille (cm)</label>
+          <input type="number" id="f-taille" placeholder="Ex: 170" min="50" max="250">
+        </div>
+        <div class="field">
+          <label>Température (°C)</label>
+          <input type="number" id="f-temp" placeholder="Ex: 37.5" step="0.1" min="30" max="45">
+        </div>
+        <div class="field">
+          <label>Tension systolique (mmHg)</label>
+          <input type="number" id="f-tension-sys" placeholder="Ex: 120" min="50" max="250">
+        </div>
+        <div class="field">
+          <label>Tension diastolique (mmHg)</label>
+          <input type="number" id="f-tension-dia" placeholder="Ex: 80" min="30" max="150">
+        </div>
+        <div class="field">
+          <label>Diagnostic</label>
+          <select id="f-diagnostic">
+            <option value="">Sélectionner</option>
+            <option>Paludisme</option>
+            <option>Hypertension</option>
+            <option>Diabète</option>
+            <option>Infection respiratoire</option>
+            <option>Fièvre typhoïde</option>
+            <option>Anémie</option>
+            <option>Consultation de routine</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="field half">
+          <label>Médicament prescrit</label>
+          <input type="text" id="f-medicament" placeholder="Ex: Paracétamol 500mg">
+        </div>
+        <div class="field full">
+          <label>Observations</label>
+          <textarea id="f-observations" placeholder="Remarques du médecin..."></textarea>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="savePatient()">💾 Enregistrer la consultation</button>
+    </div>
+  </div>
+
+  <!-- DONNÉES -->
+  <div class="page" id="page-donnees">
+    <div class="table-card">
+      <div class="table-header">
+        <h2>📋 Registre des consultations</h2>
+        <span class="badge" id="total-badge">0 enregistrements</span>
+      </div>
+      <div id="table-container">
+        <div class="empty-state">
+          <div class="emoji">📭</div>
+          <p>Aucune donnée enregistrée pour l'instant.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYSE -->
+  <div class="page" id="page-analyse">
+    <div id="analyse-container">
+      <div class="empty-state" style="background:var(--card); border-radius:18px; border:1px solid var(--border); padding:3rem;">
+        <div class="emoji">📊</div>
+        <p>Enregistrez des consultations pour voir l'analyse.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">✅ Consultation enregistrée !</div>
+
+<script>
+let diagChart = null, sexeChart = null;
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'donnees') loadTable();
+  if (id === 'analyse') loadAnalyse();
+  if (id === 'accueil') loadBanner();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function savePatient() {
+  const nom = document.getElementById('f-nom').value.trim();
+  const age = parseFloat(document.getElementById('f-age').value);
+  const sexe = document.getElementById('f-sexe').value;
+  const diagnostic = document.getElementById('f-diagnostic').value;
+
+  if (!nom || !age || !sexe || !diagnostic) {
+    showToast('⚠️ Veuillez remplir les champs obligatoires.');
+    return;
+  }
+
+  const patient = {
+    nom, age, sexe,
+    poids: parseFloat(document.getElementById('f-poids').value) || null,
+    taille: parseFloat(document.getElementById('f-taille').value) || null,
+    temperature: parseFloat(document.getElementById('f-temp').value) || null,
+    tension_sys: parseFloat(document.getElementById('f-tension-sys').value) || null,
+    tension_dia: parseFloat(document.getElementById('f-tension-dia').value) || null,
+    diagnostic,
+    medicament: document.getElementById('f-medicament').value.trim(),
+    observations: document.getElementById('f-observations').value.trim()
+  };
+
+  const res = await fetch('/api/patients', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(patient)
+  });
+
+  if (res.ok) {
+    showToast('✅ Consultation enregistrée !');
+    ['f-nom','f-age','f-sexe','f-poids','f-taille','f-temp','f-tension-sys','f-tension-dia','f-diagnostic','f-medicament','f-observations'].forEach(id => {
+      const el = document.getElementById(id);
+      el.tagName === 'SELECT' ? el.selectedIndex = 0 : el.value = '';
+    });
+    loadBanner();
+  }
+}
+
+async function loadBanner() {
+  const res = await fetch('/api/stats');
+  const s = await res.json();
+  document.getElementById('s-total').textContent = s.total || 0;
+  document.getElementById('s-age').textContent = s.age?.moyenne || '—';
+  document.getElementById('s-poids').textContent = s.poids?.moyenne || '—';
+  document.getElementById('s-tension').textContent = s.tension?.moyenne || '—';
+}
+
+async function loadTable() {
+  const res = await fetch('/api/patients');
+  const data = await res.json();
+  const badge = document.getElementById('total-badge');
+  badge.textContent = data.length + ' enregistrement' + (data.length !== 1 ? 's' : '');
+  const container = document.getElementById('table-container');
+  if (!data.length) {
+    container.innerHTML = '<div class="empty-state"><div class="emoji">📭</div><p>Aucune donnée enregistrée pour l\'instant.</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead><tr>
+        <th>#</th><th>Nom</th><th>Âge</th><th>Sexe</th><th>Poids</th>
+        <th>Tension</th><th>Diagnostic</th><th>Date</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${data.map(p => `
+          <tr>
+            <td><strong>${p.id}</strong></td>
+            <td>${p.nom}</td>
+            <td>${p.age} ans</td>
+            <td>${p.sexe}</td>
+            <td>${p.poids ? p.poids + ' kg' : '—'}</td>
+            <td>${p.tension_sys ? p.tension_sys + '/' + (p.tension_dia || '?') + ' mmHg' : '—'}</td>
+            <td><span class="diag-tag">${p.diagnostic}</span></td>
+            <td style="font-size:0.75rem; color:var(--muted)">${p.date}</td>
+            <td><button class="btn-del" onclick="deletePatient(${p.id})">Supprimer</button></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function deletePatient(id) {
+  if (!confirm('Supprimer ce patient ?')) return;
+  await fetch('/api/patients/' + id, { method: 'DELETE' });
+  loadTable();
+  loadBanner();
+  showToast('🗑️ Enregistrement supprimé.');
+}
+
+async function loadAnalyse() {
+  const res = await fetch('/api/stats');
+  const s = await res.json();
+  const container = document.getElementById('analyse-container');
+
+  if (!s.total) {
+    container.innerHTML = '<div class="empty-state" style="background:var(--card);border-radius:18px;border:1px solid var(--border);padding:3rem;"><div class="emoji">📊</div><p>Enregistrez des consultations pour voir l\'analyse.</p></div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="analyse-grid">
+      <div class="analyse-card">
+        <h3>📐 Statistiques — Âge</h3>
+        <div class="stat-row"><span class="key">Nombre de patients</span><span class="val-inline">${s.total}</span></div>
+        <div class="stat-row"><span class="key">Moyenne</span><span class="val-inline">${s.age.moyenne} ans</span></div>
+        <div class="stat-row"><span class="key">Minimum</span><span class="val-inline">${s.age.min} ans</span></div>
+        <div class="stat-row"><span class="key">Maximum</span><span class="val-inline">${s.age.max} ans</span></div>
+        <div class="stat-row"><span class="key">Écart-type</span><span class="val-inline">${s.age.ecart_type}</span></div>
+      </div>
+      <div class="analyse-card">
+        <h3>⚖️ Poids & Tension</h3>
+        <div class="stat-row"><span class="key">Poids moyen</span><span class="val-inline">${s.poids.moyenne} kg</span></div>
+        <div class="stat-row"><span class="key">Poids min / max</span><span class="val-inline">${s.poids.min} / ${s.poids.max} kg</span></div>
+        <div class="stat-row"><span class="key">Tension sys. moyenne</span><span class="val-inline">${s.tension.moyenne} mmHg</span></div>
+        <div class="stat-row"><span class="key">Tension sys. min / max</span><span class="val-inline">${s.tension.min} / ${s.tension.max} mmHg</span></div>
+      </div>
+      <div class="analyse-card">
+        <h3>🩺 Répartition des diagnostics</h3>
+        <canvas id="diagChart"></canvas>
+      </div>
+      <div class="analyse-card">
+        <h3>👥 Répartition par sexe</h3>
+        <canvas id="sexeChart"></canvas>
+      </div>
+    </div>`;
+
+  // Graphique diagnostics
+  const diagCtx = document.getElementById('diagChart').getContext('2d');
+  if (diagChart) diagChart.destroy();
+  diagChart = new Chart(diagCtx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(s.diagnostics),
+      datasets: [{ data: Object.values(s.diagnostics),
+        backgroundColor: ['#1a5276','#c0392b','#117a65','#d35400','#7d3c98','#2874a6','#1e8449','#922b21'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { font: { family: 'DM Sans' }, padding: 12 } } } }
+  });
+
+  // Graphique sexe
+  const sexeCtx = document.getElementById('sexeChart').getContext('2d');
+  if (sexeChart) sexeChart.destroy();
+  sexeChart = new Chart(sexeCtx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(s.sexe),
+      datasets: [{ label: 'Nombre de patients', data: Object.values(s.sexe),
+        backgroundColor: ['#1a5276', '#c0392b'], borderRadius: 8 }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+}
+
+// Init
+loadBanner();
+</script>
+</body>
+</html>
